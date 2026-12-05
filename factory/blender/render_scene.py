@@ -56,10 +56,9 @@ def main():
               "أضف --allow-cpu إن كانت هذه مسودة.", file=sys.stderr)
         sys.exit(2)
 
-    if backend == "OPTIX":
-        scene.cycles.denoiser = "OPTIX"
-    elif backend == "CUDA":
-        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    # مزيل ضجيج OptiX يفشل على T4 في كولاب (Failed to create OptiX denoiser)،
+    # وOpenImageDenoise يعمل على المعالج مع أي كرت.
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
     if args.denoise == "off":
         scene.cycles.use_denoising = False
 
@@ -73,7 +72,12 @@ def main():
     print(f"RENDER_START frames={scene.frame_start}-{scene.frame_end} "
           f"samples={scene.cycles.samples} device={scene.cycles.device}")
 
-    bpy.ops.render.render(animation=True)
+    try:
+        bpy.ops.render.render(animation=True)
+    except RuntimeError as exc:
+        print(f"RENDER_RETRY denoise=off reason={exc}")
+        scene.cycles.use_denoising = False
+        bpy.ops.render.render(animation=True)
     print(f"RENDER_DONE {scene.render.filepath}")
 
 
