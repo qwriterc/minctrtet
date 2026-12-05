@@ -60,7 +60,7 @@ def cmd_scene(args):
            "--device", os.environ.get("RENDER_DEVICE", "gpu")]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     tail = "\n".join(line for line in proc.stdout.splitlines()
-                     if line.startswith(("SCENE_", "CHAR", "SHOT")))
+                     if line.startswith(("SCENE_", "CHAR", "SHOT", "MCPREP")))
     if proc.returncode != 0 or "SCENE_OK" not in proc.stdout:
         print(proc.stderr[-2000:])
         print(tail)
