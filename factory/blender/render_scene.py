@@ -22,6 +22,7 @@ def parse_args():
     p.add_argument("--out", required=True)
     p.add_argument("--allow-cpu", action="store_true", help="render on CPU when no GPU is found")
     p.add_argument("--denoise", choices=["auto", "off"], default="auto")
+    p.add_argument("--frames", help="نطاق A-B لإطار تجربة أو مقطع قصير بدل المشهد كله")
     return p.parse_args(argv)
 
 
@@ -62,6 +63,10 @@ def main():
         scene.cycles.use_denoising = False
 
     os.makedirs(args.out, exist_ok=True)
+    if args.frames:
+        first, _, last = args.frames.partition("-")
+        scene.frame_start = int(first)
+        scene.frame_end = int(last or first)
     scene.render.filepath = os.path.join(args.out, "frame_")
     scene.render.image_settings.file_format = "PNG"
     print(f"RENDER_START frames={scene.frame_start}-{scene.frame_end} "
