@@ -43,7 +43,7 @@ def _sentences(text):
     out, buf = [], ""
     for ch in text:
         buf += ch
-        if ch in ".!?":
+        if ch in ".!?؟۔…":
             out.append(buf.strip())
             buf = ""
     if buf.strip():

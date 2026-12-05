@@ -15,6 +15,8 @@ DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 def normalise(lic):
     text = str(lic).strip().lower().replace("_", "-")
     text = re.sub(r"\s+", " ", text)
+    if text.startswith(("cc ", "by ")):
+        text = text.replace(" ", "-")
     return text
 
 

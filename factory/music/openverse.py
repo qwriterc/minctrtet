@@ -53,6 +53,6 @@ def to_credit(result, fetched):
 
 def pick(results, fetched):
     for result in results:
-        if usable(result):
+        if usable(result) and str(result.get("creator") or "").strip():
             return result, to_credit(result, fetched)
     return None, None

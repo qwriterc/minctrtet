@@ -19,13 +19,12 @@ def build_character(character):
     arm_w = round(width * 0.22, 3)
 
     parts = []
-    z0 = -depth / 2
 
-    def box(name, x0, x1, y0, y1, z1, color):
+    def box(name, x0, x1, y0, y1, d, color):
         parts.append({
             "name": name,
-            "from": [round(x0, 3), round(y0, 3), z0],
-            "to": [round(x1, 3), round(y1, 3), round(z1, 3)],
+            "from": [round(x0, 3), round(y0, 3), round(-d / 2, 3)],
+            "to": [round(x1, 3), round(y1, 3), round(d / 2, 3)],
             "color": color,
         })
 

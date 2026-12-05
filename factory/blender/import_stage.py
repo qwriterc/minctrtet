@@ -93,7 +93,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     out = os.path.join(args.out, "stage.blend")
     bpy.ops.wm.save_as_mainfile(filepath=out)
-    print(f"STAGE_OK {out} frames={scene.frame_end} fps={scene.render.fps} entities={len(frames[-1]['entities'])}")
+    print(f"STAGE_OK {out} frames={scene.frame_end} fps={scene.render.fps} entities={len(frames[-1].get('entities', {}))}")
 
 
 if __name__ == "__main__":

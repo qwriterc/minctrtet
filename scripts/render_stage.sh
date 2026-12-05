@@ -27,7 +27,7 @@ GAME_PID=$!
 trap 'kill "$XVFB_PID" "$GAME_PID" 2>/dev/null || true' EXIT
 
 sleep 5   # نمنح المحرّك وقتًا ليُنشئ المشهد قبل بدء التسجيل
-ffmpeg -y -f x11grab -video_size "$SCREEN" -i "$DISPLAY_NUM" -r 24 -t "$SECONDS" \
+ffmpeg -y -f x11grab -video_size "$SCREEN" -i "$DISPLAY_NUM.0" -r 24 -t "$SECONDS" \
   -c:v libx264 -preset veryfast -pix_fmt yuv420p "$OUT"
 
 kill "$GAME_PID" 2>/dev/null || true

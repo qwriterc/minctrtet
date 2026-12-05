@@ -64,7 +64,14 @@ def material(name, hex_color):
     return mat
 
 
+def to_blender(point):
+    """Project coordinates are Y-up; Blender is Z-up. (x, up, depth) -> (x, -depth, up)."""
+    return (point[0], -point[2], point[1])
+
+
 def add_box(name, from_, to, mat):
+    a, b = to_blender(from_), to_blender(to)
+    from_, to = [min(a[i], b[i]) for i in range(3)], [max(a[i], b[i]) for i in range(3)]
     dx, dy, dz = (to[i] - from_[i] for i in range(3))
     bpy.ops.mesh.primitive_cube_add(size=1, location=(
         from_[0] + dx / 2, from_[1] + dy / 2, from_[2] + dz / 2))
@@ -74,6 +81,17 @@ def add_box(name, from_, to, mat):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     ob.data.materials.append(mat)
     return ob
+
+
+def build_sky(tokens):
+    colour = tokens.get("lighting", {}).get("world_color", "#bfd9ff").lstrip("#")
+    rgb = tuple(int(colour[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    world = bpy.data.worlds.new("sky")
+    world.use_nodes = True
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (*rgb, 1.0)
+    bg.inputs["Strength"].default_value = 0.6
+    bpy.context.scene.world = world
 
 
 def build_ground(world, tokens):
@@ -102,7 +120,7 @@ def build_character(name, character, palette_mats):
     coll.objects.link(root)
     for ob in objs:
         ob.parent = root
-    root.location = (character["position"][0], 0, character["position"][1])
+    root.location = to_blender((character["position"][0], 0.0, character["position"][1]))
     return root
 
 
@@ -126,10 +144,10 @@ def build_camera(shot):
     data.angle = float(cam["fov"]) * 3.14159265 / 180.0
     ob = bpy.data.objects.new(f"cam_{shot['id']}", data)
     bpy.context.scene.collection.objects.link(ob)
-    ob.location = cam["pos"]
+    ob.location = to_blender(cam["pos"])
     target = bpy.data.objects.new(f"target_{shot['id']}", None)
     bpy.context.scene.collection.objects.link(target)
-    target.location = cam["look_at"]
+    target.location = to_blender(cam["look_at"])
     con = ob.constraints.new("TRACK_TO")
     con.target = target
     con.track_axis = "TRACK_NEGATIVE_Z"
@@ -216,6 +234,7 @@ def main():
     else:
         print(f"SCENE_GPU {backend} devices={gpu_count} mode={scene.cycles.device} samples={scene.cycles.samples}")
 
+    build_sky(tokens)
     build_ground(project["world"], tokens)
     build_lights(tokens)
 
@@ -228,7 +247,10 @@ def main():
 
     for shot in project["shots"]:
         cam = build_camera(shot)
-        scene.camera = cam
+        if scene.camera is None:
+            scene.camera = cam
+        marker = scene.timeline_markers.new(shot["id"], frame=int(round(shot["start"] * scene.render.fps)))
+        marker.camera = cam
         print(f"SHOT {shot['id']} {shot['start']:.1f}-{shot['end']:.1f}s fov={shot['camera']['fov']}")
 
     os.makedirs(args.out, exist_ok=True)
