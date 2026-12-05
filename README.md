@@ -34,7 +34,7 @@
     characters/        مكتبة الشخصيات
     scripts/           السكريبت وملف المشروع، و`render_stage.sh` لتسجيل مشهد Luanti
     luanti/mods/       مودَّا Luanti: التسجيل داخل اللعبة والاسترجاع
-    colab/             دفاتر الرندر ودفاتر الجدوى (Luanti وMeshport والكرت)
+    colab/             دفتر الرندر على كرت كولاب
     vendor/            أدوات GPL-3 معزولة (Blockbench وMCprep) مع ترخيصها ورقاعها
     docs/              المعمارية وColab والترخيص
     tests/             اختبارات الوحدات
