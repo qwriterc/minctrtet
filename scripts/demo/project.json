@@ -1,0 +1,45 @@
+{
+  "id": "demo",
+  "title": "The Courier of Pine Ridge",
+  "description": "A small courier finishes the first round of the valley before sunrise.",
+  "script": {
+    "path": "scripts/demo/script.txt",
+    "sha256": "7cdbe4956df027a91699bb0c6e95705c9d3eda922db36b791672b3fda58659af"
+  },
+  "world": {"preset": "meadow", "seed": 7, "size": [24, 8, 24]},
+  "characters": [
+    {
+      "id": "pip",
+      "name": "Pip",
+      "position": [-3.0, -2.0],
+      "palette": ["#e05a47", "#f2c14e", "#3d4a5c"],
+      "height": 2.2,
+      "voice": "narrator",
+      "facing": "south"
+    },
+    {
+      "id": "bram",
+      "name": "Bram",
+      "position": [3.0, -1.0],
+      "palette": ["#4a7c59", "#d9c8a9", "#2f3b33"],
+      "height": 2.6,
+      "voice": "narrator_low",
+      "facing": "west"
+    }
+  ],
+  "shots": [
+    {
+      "id": "s1",
+      "start": 0.0,
+      "end": 12.0,
+      "camera": {"mode": "static", "pos": [10.0, 6.0, 12.0], "look_at": [0.0, 1.0, 0.0], "fov": 45.0}
+    }
+  ],
+  "lines": [
+    {"id": "l1", "character": "pip", "start": 0.5, "end": 3.4, "text": "Pip the courier wakes before the sun clears the ridge."},
+    {"id": "l2", "character": "bram", "start": 4.0, "end": 6.6, "text": "Every parcel in the valley is heavier than it looks."},
+    {"id": "l3", "character": "pip", "start": 7.2, "end": 10.4, "text": "So Pip ties the last knot twice, and the morning begins."}
+  ],
+  "music": [],
+  "credits": []
+}

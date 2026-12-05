@@ -1,0 +1,35 @@
+{
+  "_fill": "Copy this file into scripts/<id>/project.json and replace every ALL_CAPS value. Do not add or remove keys; the validator rejects anything the schema does not declare.",
+  "id": "SCENE_ID",
+  "title": "SCENE_TITLE",
+  "description": "ONE_SENTENCE_ABOUT_THE_SCENE",
+  "script": {
+    "path": "scripts/SCENE_ID/script.txt",
+    "sha256": "SHA256_OF_NORMALISED_SCRIPT"
+  },
+  "world": {"preset": "meadow", "seed": 7, "size": [24, 8, 24]},
+  "characters": [
+    {
+      "id": "CHARACTER_ID",
+      "name": "CHARACTER_NAME",
+      "position": [-3.0, -2.0],
+      "palette": ["#e05a47", "#f2c14e"],
+      "height": 2.2,
+      "voice": "narrator",
+      "facing": "south"
+    }
+  ],
+  "shots": [
+    {
+      "id": "s1",
+      "start": 0.0,
+      "end": 6.0,
+      "camera": {"mode": "static", "pos": [10.0, 6.0, 12.0], "look_at": [0.0, 1.0, 0.0], "fov": 45.0}
+    }
+  ],
+  "lines": [
+    {"id": "l1", "character": "CHARACTER_ID", "start": 0.5, "end": 3.0, "text": "LINE_TEXT"}
+  ],
+  "music": [],
+  "credits": []
+}

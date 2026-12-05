@@ -1,0 +1,50 @@
+diff --git a/index.html b/index.html
+index d5fa012..45b4b48 100644
+--- a/index.html
++++ b/index.html
+@@ -221,5 +221,24 @@
+ 			document.getElementById('loading_error_message').innerHTML = 'No loading errors...'
+ 		}
+ 	</script>
++	<script>
++	// Headless bootstrap: codecs need an active project, so create a free-format
++	// project as soon as Blockbench is ready. Used by the headless conversion runner.
++	(function () {
++		var ticks = 0;
++		var timer = setInterval(function () {
++			ticks++;
++			try {
++				if (window.Blockbench && window.Formats && window.newProject && !window.__bb_headless_booted) {
++					window.__bb_headless_booted = true;
++					clearInterval(timer);
++					newProject(Formats.free);
++					window.__bb_headless_ready = true;
++				}
++			} catch (e) {}
++			if (ticks > 200) clearInterval(timer);
++		}, 50);
++	})();
++	</script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/js/formats/bbmodel.js b/js/formats/bbmodel.js
+index 66ccb91..67b2559 100644
+--- a/js/formats/bbmodel.js
++++ b/js/formats/bbmodel.js
+@@ -410,6 +410,15 @@ var codec = new Codec('project', {
+ 	},
+ 	parse(model, path) {
+ 
++		// Headless use: callers may hand over the raw document text and an
++		// options object instead of a pre-parsed model and a path string.
++		if (typeof model === 'string') {
++			model = JSON.parse(model);
++		}
++		if (path && typeof path === 'object') {
++			path = path.path || '';
++		}
++
+ 		processHeader(model);
+ 		processCompatibility(model);
+ 

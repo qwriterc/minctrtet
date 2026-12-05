@@ -1,0 +1,11 @@
+--- a/tracking.py	2026-12-05 08:42:11.015404750 +0000
++++ b/tracking.py	2026-12-05 08:51:28.243898366 +0000
+@@ -24,7 +24,7 @@
+ # safe importing, due to rogue python libraries being missing or invalid
+ # in bad installs cases (if the rest of the addon works, don't make it
+ # fail to work because of this module)
+-VALID_IMPORT = True
++VALID_IMPORT = False  # vendored: telemetry disabled
+ 
+ # Request timeout (total request time may still be longer)
+ TIMEOUT = 60
