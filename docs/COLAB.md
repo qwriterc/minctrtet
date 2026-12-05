@@ -21,3 +21,19 @@
 - أشهر عطل في Colab: `LD_PRELOAD` يحمل `libtcmalloc` فيمنع Blender من رؤية CUDA (`cuInit Failed ret: 100`). الخلية الأولى تحذفه قبل أي شيء.
 - للتشخيص: `blender -b --factory-startup --python-expr "import _cycles; print(_cycles.available_devices('CUDA'))"`.
 - الإعدادات المحفوظة في `.blend`: 24 عيّنة، denoise، adaptive sampling، 4 ارتدادات كحد أقصى.
+
+## تسريع بلا خسارة جودة
+
+مأخوذة من دليل Cycles الرسمي (docs.blender.org، صفحات performance وsampling وlight_paths):
+
+- **Persistent Data** يبقي بيانات المشهد في الذاكرة بين الإطارات، وهو أسرع مكسب للرسوم المتحركة
+  (https://docs.blender.org/manual/en/latest/render/cycles/render_settings/performance.html).
+- **Denoiser: OpenImageDenoise** هو الأعلى جودة حسب الدليل، و`Automatic` يفضّله أصلًا؛ لا تستعمل
+  `OptiX` denoiser على T4 في كولاب فقد يفشل بـ`Failed to create OptiX denoiser`.
+- **Caustics** مصدر ضجيج موثّق؛ يُطفأ لأن المشهد لا زجاج فيه ولا ماء
+  (https://docs.blender.org/manual/en/latest/render/cycles/render_settings/light_paths.html).
+- **Clamp Indirect = 10** وقيمة `Filter Glossy = 1` تقلّلان الوميض فيأخذ المنعّم وقتًا أقل.
+- **Light Tree** يقلّل الضجيج على حساب زمن أطول لكل عيّنة، فإبقاؤه يخدم الجودة
+  (https://docs.blender.org/manual/en/latest/render/cycles/render_settings/sampling.html).
+- لا تخفض `resolution_percentage` ولا العيّنات إن أردت الجودة كما هي؛ الخسارة في الدقة أو العيّنات
+  تظهر في الصورة، بخلاف ما سبق.

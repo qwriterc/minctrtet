@@ -199,6 +199,10 @@ def main():
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = float(render.get("adaptive_threshold", 0.05))
     scene.cycles.max_bounces = int(render.get("max_bounces", 4))
+    scene.cycles.caustics_reflective = False
+    scene.cycles.caustics_refractive = False
+    scene.cycles.sample_clamp_indirect = float(render.get("sample_clamp_indirect", 10.0))
+    scene.render.image_settings.compression = 15
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 2
     scene.cycles.transmission_bounces = 1
