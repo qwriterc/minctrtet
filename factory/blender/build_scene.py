@@ -141,6 +141,7 @@ def build_camera(shot):
     cam = shot["camera"]
     data = bpy.data.cameras.new(f"cam_{shot['id']}")
     data.lens_unit = "FOV"
+    data.sensor_fit = "VERTICAL"
     data.angle = float(cam["fov"]) * 3.14159265 / 180.0
     ob = bpy.data.objects.new(f"cam_{shot['id']}", data)
     bpy.context.scene.collection.objects.link(ob)
