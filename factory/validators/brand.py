@@ -21,7 +21,7 @@ SURFACES = ("title", "description")
 def normalise(text):
     text = unicodedata.normalize("NFKC", str(text)).lower().translate(LEET)
     text = re.sub(r"[\s\-_.·,'’\"!?()\[\]{}/\\|+*#~^&%]", "", text)
-    text = re.sub(r"(.)\1{2,}", r"\1\1", text)
+    text = re.sub(r"(.)\1+", r"\1", text)
     return text
 
 
