@@ -28,13 +28,28 @@
 
 ## البنية
 
-    schema/        عقد المشهد
-    template/      القالب والألوان وبصماته المقفلة
-    factory/       المولّد والمدفّقات وسطر الأوامر
-    characters/    مكتبة الشخصيات
-    scripts/<id>/  السكريبت وبصمته وملف المشروع
-    vendor/        أدوات GPL-3 معزولة (Blockbench وMCprep) مع رقاعها
-    tests/         اختبارات الوحدات
+    schema/            عقد المشهد
+    template/          القالب والألوان وبصماته المقفلة
+    factory/           المولّد والمدفّقات وسطر الأوامر
+    characters/        مكتبة الشخصيات
+    scripts/           السكريبت وملف المشروع، و`render_stage.sh` لتسجيل مشهد Luanti
+    luanti/mods/       مودَّا Luanti: التسجيل داخل اللعبة والاسترجاع
+    colab/             دفاتر الرندر ودفاتر الجدوى (Luanti وMeshport والكرت)
+    vendor/            أدوات GPL-3 معزولة (Blockbench وMCprep) مع ترخيصها ورقاعها
+    docs/              المعمارية وColab والترخيص
+    tests/             اختبارات الوحدات
+
+## مسار Luanti (تصوير المشهد)
+
+Luanti يعمل بلا واجهة على شاشة وهمية ويسجّل بالبكسل الحقيقي:
+
+    ./scripts/render_stage.sh <world> <seconds> out.mp4
+
+يحتاج VoxeLibre 0.92.4 (`6215d4da27900874959ff586fb266091be3d4161b9d4f5d27ce0d0cdc49f1af2`)
+وMeshport v0.2.5 (`90b96997918a59f3417595f193f1deee0414b83e052491ab2be5e45ea6cd2181`)،
+وكلتاهما من ContentDB، والدفاتر تحقّق البصمة قبل أي تثبيت.
+`factory/blender/import_stage.py` يفتح المشهد الناتج داخل Blender ليقيس الزمن والإطارات
+دون رندر.
 
 ## الأدوات الخارجية
 

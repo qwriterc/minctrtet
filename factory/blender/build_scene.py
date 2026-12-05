@@ -24,6 +24,8 @@ def parse_args():
     p.add_argument("--project", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--device", choices=["gpu", "cpu"], default=os.environ.get("RENDER_DEVICE", "gpu"))
+    p.add_argument("--mcprep", choices=["auto", "on", "off"], default="auto",
+                   help="auto: enable MCprep only when it is installed under vendor/gpl-mcprep/src")
     return p.parse_args(argv)
 
 
@@ -135,6 +137,46 @@ def build_camera(shot):
     return ob
 
 
+def run_mcprep(mode):
+    """Use MCprep's material tooling when the addon is installed; never fatal.
+
+    The addon is a separate GPL-3 program on sys.path, not part of our package.
+    Without it (or with --mcprep off) the scene is left exactly as built.
+    """
+    addon_dir = os.path.join(ROOT, "vendor", "gpl-mcprep", "src")
+    installed = os.path.isdir(os.path.join(addon_dir, "MCprep_addon"))
+    if mode == "off":
+        print("MCPREP skipped mode=off")
+        return
+    if not installed:
+        print(f"MCPREP unavailable: {addon_dir} غير موجود؛ ابنِه بـvendor/gpl-mcprep/fetch.sh")
+        if mode == "on":
+            raise SystemExit("طلب --mcprep on بلا إضافة مثبتة")
+        return
+    if addon_dir not in sys.path:
+        sys.path.insert(0, addon_dir)
+    from factory.blender import mcprep_bridge as M
+
+    try:
+        if not M.enable():
+            print("MCPREP enable failed: الإضافة لم تُسجّل")
+            return
+    except Exception as exc:  # registration errors must not lose the scene
+        print(f"MCPREP enable failed: {type(exc).__name__}: {exc}")
+        return
+    state = M.report()
+    print(f"MCPREP enabled operators={state['operators']} assets_present={state['assets_present']}")
+    if state["assets_present"]:
+        print("MCPREP تحذير: مجلد أصول اللعبة موجود؛ هذا المستودع لا يستعمله")
+    for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
+        ob.select_set(True)
+    try:
+        merged = M.combine_materials(selection_only=True, combine_images=False)
+        print(f"MCPREP combine_materials ok={merged['ok']} before={len(merged['before'])} after={len(merged['after'])}")
+    except Exception as exc:
+        print(f"MCPREP combine_materials failed: {type(exc).__name__}: {exc}")
+
+
 def main():
     args = parse_args()
     with open(args.project, encoding="utf-8") as fh:
@@ -177,6 +219,8 @@ def main():
         mats = [material(f"{character['id']}_c{i}", c) for i, c in enumerate(character["palette"])]
         build_character(character["id"], character, mats)
         print(f"CHAR {character['id']} parts={len(character_parts(character)[0])}")
+
+    run_mcprep(args.mcprep)
 
     for shot in project["shots"]:
         cam = build_camera(shot)

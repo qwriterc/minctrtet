@@ -1,7 +1,7 @@
 # Blockbench (GPL-3) — vendored for headless conversion
 
 Upstream: https://github.com/JannisX11/blockbench — pinned at tag **v5.2.4**.
-Licence: GPL-3 (see `LICENSE.MD` in the upstream source; kept unmodified there).
+Licence: GPL-3 (the upstream `LICENSE.MD` is stored here verbatim, next to the patches).
 
 This folder holds our patches only. The upstream source is fetched at the pinned
 tag by `fetch.sh`; nothing here is linked into our own code.
@@ -20,7 +20,7 @@ so the two programs stay separate.
     node ./build.js --target=web     # writes src/dist/bundle.js
     python3 -m http.server 8765      # serve src/ for the headless runner
 
-Chromium is launched by `factory/blockbench/runner.py` (headless, `--use-gl=swiftshader`).
+Chromium is launched by `factory/blockbench/convert.py` (headless, `--use-gl=swiftshader`).
 
 ## Patches
 

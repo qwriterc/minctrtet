@@ -50,8 +50,12 @@ def parse_cues(payload):
     return rows
 
 
-def run(audio_path, dialog_path, out_path=None, binary=None, recognizer="pocketSphinx"):
-    """Run Rhubarb and return the parsed cues."""
+def run(audio_path, dialog_path, out_path=None, binary=None, recognizer="phonetic"):
+    """Run Rhubarb and return the parsed cues.
+
+    ``phonetic`` is the default because pocketSphinx only recognises English
+    dialog, and every line this factory writes is Arabic.
+    """
     exe = find_binary(binary)
     if exe is None:
         raise FileNotFoundError("لم أجد rhubarb؛ حمّله من صفحة إصدارات المشروع أو اضبط RHUBARB")

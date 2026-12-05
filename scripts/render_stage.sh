@@ -22,7 +22,7 @@ trap 'kill "$XVFB_PID" 2>/dev/null || true' EXIT
 sleep 1
 
 export DISPLAY="$DISPLAY_NUM"
-"$LUANTI" --gameid voxelibre --worldname "$WORLD" --go --noecd &
+"$LUANTI" --gameid voxelibre --worldname "$WORLD" --go &
 GAME_PID=$!
 trap 'kill "$XVFB_PID" "$GAME_PID" 2>/dev/null || true' EXIT
 

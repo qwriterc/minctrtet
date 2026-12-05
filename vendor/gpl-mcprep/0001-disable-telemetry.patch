@@ -1,5 +1,5 @@
---- a/tracking.py	2026-12-05 08:42:11.015404750 +0000
-+++ b/tracking.py	2026-12-05 08:51:28.243898366 +0000
+--- a/tracking.py
++++ b/tracking.py
 @@ -24,7 +24,7 @@
  # safe importing, due to rogue python libraries being missing or invalid
  # in bad installs cases (if the rest of the addon works, don't make it
@@ -9,3 +9,12 @@
  
  # Request timeout (total request time may still be longer)
  TIMEOUT = 60
+@@ -922,7 +922,7 @@
+ 			return res  # skip running usage
+ 		elif VALID_IMPORT is False:
+ 			env.log("Skipping usage, VALID_IMPORT is False")
+-			return
++			return res
+ 
+ 		try:
+ 			wrapper_safe_handler(self)

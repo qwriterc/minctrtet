@@ -37,8 +37,12 @@ def _free_port():
 @contextlib.contextmanager
 def serve(directory, port=None):
     port = port or _free_port()
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=directory)
-    handler.log_message = lambda *a, **k: None
+
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):  # Blockbench pulls ~200 assets per run
+            pass
+
+    handler = functools.partial(QuietHandler, directory=directory)
 
     class Quiet(socketserver.TCPServer):
         allow_reuse_address = True

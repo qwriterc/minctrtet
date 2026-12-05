@@ -2,7 +2,12 @@
 
 import re
 
-ALLOWED = {"cc0", "cc-by", "cc-by-sa", "public domain", "public-domain"}
+ALLOWED = {
+    "cc0", "pdm", "cc-by", "cc-by-sa", "public domain", "public-domain",
+    "by", "by-sa",
+}
+# Openverse sends the bare CC codes ("by", "by-sa", "pdm"); credits written by hand
+# use the "cc-by" form. Both spellings name the same licences.
 DENIED = {"cc-by-nc", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd", "all rights reserved", "unknown"}
 DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 

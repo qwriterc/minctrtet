@@ -75,7 +75,7 @@ def character_to_bbmodel(name, parts, palette, model_id=None):
             "faces": _faces(index),
             "uuid": uid,
         })
-        outliner.append({"name": part["name"], "origin": list(part["from"]), "uuid": uid})
+        outliner.append(uid)
 
     return {
         "meta": {"format_version": "4.9", "model_format": "free", "box_uv": False},

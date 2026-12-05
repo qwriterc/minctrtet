@@ -4,3 +4,5 @@ renders/
 *.pyc
 __pycache__/
 .ipynb_checkpoints/
+vendor/gpl-mcprep/src/
+vendor/gpl-blockbench/src/
