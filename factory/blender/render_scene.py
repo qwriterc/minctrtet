@@ -16,8 +16,9 @@ import sys
 import bpy
 
 
-def parse_args():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+def parse_args(argv=None):
+    if argv is None:
+        argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument("--out", required=True)
     p.add_argument("--allow-cpu", action="store_true", help="render on CPU when no GPU is found")
