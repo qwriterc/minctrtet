@@ -13,3 +13,10 @@
 ## ما يحتاج GPU
 
 - توليد الكلام (Chatterbox) ورندر Blender. التحقق وباني المكعبات يعملان على CPU.
+
+## الرندر على الكرت
+
+- اختر وقت تشغيل مع GPU قبل التشغيل؛ الدفتر يتحقق بـ`nvidia-smi` ويتوقف إن لم يجد كرتًا.
+- `build_scene.py` يضبط Cycles على GPU تلقائيًا (OptiX ثم CUDA) ويكتب `SCENE_GPU OPTIX devices=1` عند النجاح، و`SCENE_GPU none` عند الفشل.
+- الإعدادات المحفوظة في `.blend`: 24 عيّنة، denoise، adaptive sampling، 4 ارتدادات كحد أقصى — كافية لمشهد مكعبات وتبقى سريعة.
+- لتسريع المسودة: قلّل `resolution_percentage` أو `samples` في `template/style.tokens.json` قبل الرندر النهائي.

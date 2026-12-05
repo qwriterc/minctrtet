@@ -56,9 +56,11 @@ def cmd_scene(args):
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender", "build_scene.py")
     os.makedirs(args.out, exist_ok=True)
     cmd = [blender, "-b", "--factory-startup", "--python", script, "--",
-           "--project", os.path.abspath(args.project), "--out", os.path.abspath(args.out)]
+           "--project", os.path.abspath(args.project), "--out", os.path.abspath(args.out),
+           "--device", os.environ.get("RENDER_DEVICE", "gpu")]
     proc = subprocess.run(cmd, capture_output=True, text=True)
-    tail = "\n".join(line for line in proc.stdout.splitlines() if line.startswith(("SCENE_", "CHAR", "SHOT")))
+    tail = "\n".join(line for line in proc.stdout.splitlines()
+                     if line.startswith(("SCENE_", "CHAR", "SHOT")))
     if proc.returncode != 0 or "SCENE_OK" not in proc.stdout:
         print(proc.stderr[-2000:])
         print(tail)

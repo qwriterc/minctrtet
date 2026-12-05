@@ -23,7 +23,28 @@ def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--project", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--device", choices=["gpu", "cpu"], default=os.environ.get("RENDER_DEVICE", "gpu"))
     return p.parse_args(argv)
+
+
+def configure_gpu(scene, device):
+    """Cycles on the GPU. Returns (backend, gpu_count)."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    backend, count = "CPU", 0
+    for candidate in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = candidate
+        except TypeError:
+            continue
+        prefs.get_devices()
+        gpus = [d for d in prefs.devices if d.type in {"CUDA", "OPTIX"}]
+        if gpus:
+            for dev in prefs.devices:
+                dev.use = dev.type in {"CUDA", "OPTIX"}
+            backend, count = candidate, len(gpus)
+            break
+    scene.cycles.device = "GPU" if count and device == "gpu" else "CPU"
+    return backend, count
 
 
 def clear_scene():
@@ -124,10 +145,30 @@ def main():
     clear_scene()
     scene = bpy.context.scene
     render = tokens.get("render", {})
+    scene.render.engine = "CYCLES"
     scene.render.resolution_x = int(render.get("width", 1920))
     scene.render.resolution_y = int(render.get("height", 1080))
+    scene.render.resolution_percentage = int(render.get("resolution_percentage", 100))
     scene.render.fps = int(render.get("fps", 24))
     scene.frame_end = int(max(s["end"] for s in project["shots"]) * scene.render.fps)
+
+    scene.cycles.samples = int(render.get("samples", 32))
+    scene.cycles.use_denoising = bool(render.get("denoise", True))
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = float(render.get("adaptive_threshold", 0.05))
+    scene.cycles.max_bounces = int(render.get("max_bounces", 4))
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
+    scene.cycles.transmission_bounces = 1
+    scene.cycles.use_fast_gi = True
+    scene.render.use_persistent_data = True
+    scene.render.film_transparent = False
+
+    backend, gpu_count = configure_gpu(scene, args.device)
+    if args.device == "gpu" and not gpu_count:
+        print("SCENE_GPU none — تحذير: لا يوجد GPU؛ الرندر سيكون على المعالج وبطيئًا")
+    else:
+        print(f"SCENE_GPU {backend} devices={gpu_count} mode={scene.cycles.device} samples={scene.cycles.samples}")
 
     build_ground(project["world"], tokens)
     build_lights(tokens)

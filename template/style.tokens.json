@@ -2,7 +2,7 @@
   "world": {"preset": "meadow", "seed": 7, "size": [24, 8, 24]},
   "camera": {"mode": "static", "pos": [10.0, 6.0, 12.0], "look_at": [0.0, 1.0, 0.0], "fov": 45.0},
   "lighting": {"key_energy": 3.0, "fill_energy": 0.8, "sun_angle_deg": 35.0, "world_color": "#bfd9ff"},
-  "render": {"width": 1920, "height": 1080, "fps": 24, "samples": 32, "denoise": true},
+  "render": {"width": 1920, "height": 1080, "resolution_percentage": 100, "fps": 24, "samples": 24, "denoise": true, "adaptive_threshold": 0.05, "max_bounces": 4},
   "characters": {"max": 4, "min_gap": 1.0, "heights": {"small": 1.6, "normal": 2.2, "tall": 3.0}},
   "text": {"title_seconds": 2.0, "title_size": 0.35}
 }
