@@ -16,7 +16,7 @@
 
 ## الرندر على الكرت
 
-- اختر وقت تشغيل مع GPU قبل التشغيل؛ الدفتر يتحقق بـ`nvidia-smi` ويتوقف إن لم يجد كرتًا.
-- `build_scene.py` يضبط Cycles على GPU تلقائيًا (OptiX ثم CUDA) ويكتب `SCENE_GPU OPTIX devices=1` عند النجاح، و`SCENE_GPU none` عند الفشل.
-- الإعدادات المحفوظة في `.blend`: 24 عيّنة، denoise، adaptive sampling، 4 ارتدادات كحد أقصى — كافية لمشهد مكعبات وتبقى سريعة.
-- لتسريع المسودة: قلّل `resolution_percentage` أو `samples` في `template/style.tokens.json` قبل الرندر النهائي.
+- تفضيلات جهاز الكرت ليست داخل `.blend`، لذلك `blender -b scene.blend -a` يرندر على المعالج دائمًا. الرندر يمرّ بـ`factory/blender/render_scene.py` الذي يفعّل الكرت في نفس العملية، ويطبع `RENDER_DEVICE OPTIX devices=['Tesla T4']`، ويتوقف بالرمز 2 إن لم يجد كرتًا.
+- أشهر عطل في Colab: `LD_PRELOAD` يحمل `libtcmalloc` فيمنع Blender من رؤية CUDA (`cuInit Failed ret: 100`). الخلية الأولى تحذفه قبل أي شيء.
+- للتشخيص: `blender -b --factory-startup --python-expr "import _cycles; print(_cycles.available_devices('CUDA'))"`.
+- الإعدادات المحفوظة في `.blend`: 24 عيّنة، denoise، adaptive sampling، 4 ارتدادات كحد أقصى.
