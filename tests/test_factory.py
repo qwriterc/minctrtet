@@ -105,6 +105,17 @@ class VoxelTests(unittest.TestCase):
         names = {e["name"] for e in doc["elements"]}
         self.assertIn("head", names)
 
+    def test_every_face_carries_its_palette_texture(self):
+        project = load_demo()
+        parts, palette = build_character(project["characters"][0])
+        doc = character_to_bbmodel("Pip", parts, palette, "pip")
+        self.assertEqual(len(doc["textures"]), len(palette))
+        for texture in doc["textures"]:
+            self.assertTrue(texture["source"].startswith("data:image/png;base64,"))
+        for element in doc["elements"]:
+            for face in element["faces"].values():
+                self.assertLess(face["texture"], len(doc["textures"]))
+
 
 class ContractTests(unittest.TestCase):
     def test_changed_template_is_detected(self):
