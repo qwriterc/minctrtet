@@ -86,6 +86,7 @@ def main():
     # مزيل ضجيج OptiX يفشل على T4 في كولاب (Failed to create OptiX denoiser)،
     # وOpenImageDenoise يعمل على المعالج مع أي كرت.
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
     if args.denoise == "off":
         scene.cycles.use_denoising = False
 

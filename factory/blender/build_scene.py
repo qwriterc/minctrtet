@@ -217,6 +217,7 @@ def main():
     scene.cycles.use_denoising = bool(render.get("denoise", True))
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = float(render.get("adaptive_threshold", 0.05))
+    scene.cycles.use_light_tree = True
     scene.cycles.max_bounces = int(render.get("max_bounces", 4))
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
