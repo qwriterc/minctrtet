@@ -70,6 +70,50 @@ def cmd_scene(args):
     return 0
 
 
+def frame_chunks(start, end, size):
+    """Split 1-288 into consecutive ranges so an interrupted run loses at most one chunk."""
+    chunks, first = [], start
+    while first <= end:
+        last = min(first + size - 1, end)
+        chunks.append((first, last))
+        first = last + 1
+    return chunks
+
+
+def cmd_render(args):
+    report, project = V.validate(args.project)
+    if not report.ok:
+        print(report.render())
+        return 1
+    if not os.path.exists(args.scene):
+        print(f"لا يوجد مشهد: {args.scene} — شغّل أولًا: factory.cli scene")
+        return 1
+    os.makedirs(args.out, exist_ok=True)
+    fps = int(project.get("render", {}).get("fps", 24)) if isinstance(project.get("render"), dict) else 24
+    if args.frames:
+        start, end = (int(value) for value in args.frames.split("-"))
+    else:
+        start, end = 1, int(max(shot["end"] for shot in project["shots"]) * fps)
+    blender = os.environ.get("BLENDER", "blender")
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender", "render_scene.py")
+    for first, last in frame_chunks(start, end, args.chunk):
+        cmd = [blender, "-b", os.path.abspath(args.scene), "-P", script, "--",
+               "--out", os.path.abspath(args.out), "--frames", f"{first}-{last}",
+               "--resume", "--backend", args.backend]
+        if args.device == "cpu":
+            cmd.append("--cpu")
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        tail = [line for line in proc.stdout.splitlines() if line.startswith("RENDER_")]
+        print(f"CHUNK {first}-{last} rc={proc.returncode}")
+        print("\n".join(tail[-4:]))
+        if proc.returncode != 0:
+            print(proc.stderr[-1500:])
+            print("توقف الرندر. أعد التشغيل بالأمر نفسه فيكمل من حيث توقف.")
+            return 1
+    print(f"RENDER_ALL {start}-{end} in {os.path.abspath(args.out)}")
+    return 0
+
+
 def cmd_plan(args):
     report, project = V.validate(args.project)
     print(report.render())
@@ -106,6 +150,16 @@ def main(argv=None):
     p.add_argument("project")
     p.add_argument("--out", default="build/scenes")
     p.set_defaults(func=cmd_scene)
+
+    p = sub.add_parser("render", help="رندر الإطارات على دفعات، ويكمل بعد الانقطاع")
+    p.add_argument("project")
+    p.add_argument("--scene", default="build/scenes/demo.blend")
+    p.add_argument("--out", default="build/frames")
+    p.add_argument("--chunk", type=int, default=48, help="عدد الإطارات في الدفعة")
+    p.add_argument("--frames", help="نطاق A-B بدل المشهد كله")
+    p.add_argument("--device", choices=["gpu", "cpu"], default="gpu")
+    p.add_argument("--backend", choices=["auto", "cuda", "optix"], default="auto")
+    p.set_defaults(func=cmd_render)
 
     p = sub.add_parser("plan", help="ملخص المشروع بعد الفحص")
     p.add_argument("project")

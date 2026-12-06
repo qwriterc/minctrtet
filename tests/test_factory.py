@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 
-from factory import contract
+from factory import cli, contract
 from factory.errors import Report
 from factory.validators import brand, license, spatial, temporal
 from factory.voxel.bbmodel import character_to_bbmodel
@@ -136,6 +136,23 @@ class ContractTests(unittest.TestCase):
             self.assertIn("E-CONTRACT-03", report.render())
         finally:
             shutil.rmtree(tmp)
+
+
+class ChunkTests(unittest.TestCase):
+    def test_chunks_cover_the_range_once_in_order(self):
+        chunks = cli.frame_chunks(1, 10, 4)
+        self.assertEqual(chunks, [(1, 4), (5, 8), (9, 10)])
+        flat = [f for a, b in chunks for f in range(a, b + 1)]
+        self.assertEqual(flat, list(range(1, 11)))
+
+    def test_single_frame_and_exact_division(self):
+        self.assertEqual(cli.frame_chunks(7, 7, 48), [(7, 7)])
+        self.assertEqual(cli.frame_chunks(1, 6, 3), [(1, 3), (4, 6)])
+
+    def test_full_animation_splits_without_gaps(self):
+        chunks = cli.frame_chunks(1, 288, 48)
+        self.assertEqual(len(chunks), 6)
+        self.assertEqual(sum(b - a + 1 for a, b in chunks), 288)
 
 
 if __name__ == "__main__":

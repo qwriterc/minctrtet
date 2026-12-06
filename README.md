@@ -8,10 +8,12 @@
     python3 -m factory.cli validate scripts/demo/project.json
     python3 -m factory.cli model scripts/demo/project.json
     BLENDER=blender python3 -m factory.cli scene scripts/demo/project.json
+    BLENDER=blender python3 -m factory.cli render scripts/demo/project.json --scene build/scenes/demo.blend
     python3 -m unittest discover -s tests
 
 `model` ينتج ملفات `.bbmodel` لكل شخصية، و`scene` يبني مشهد Blender ويحفظ `.blend`
-دون أي رندر. الرندر نفسه يجري في دفتر Colab (`colab/render.ipynb`).
+دون أي رندر. `render` يرندر الإطارات على دفعات (`--chunk`، الافتراضي 48) مع `--resume`،
+فإن توقفت الجلسة أكملت من حيث وقفت بدل أن تعيد من الصفر.
 
 ## البوابات
 
