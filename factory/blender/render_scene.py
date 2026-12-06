@@ -72,10 +72,12 @@ def gpu_probe(scene, *_):
 def main():
     args = parse_args()
     scene = bpy.context.scene
+    is_eevee = args.engine == "eevee" or (
+        args.engine == "auto" and str(getattr(scene.render, "engine", "")).startswith("BLENDER_EEVEE"))
     if args.engine != "auto":
-        scene.render.engine = "BLENDER_EEVEE_NEXT" if args.engine == "eevee" else "CYCLES"
-    if scene.render.engine.startswith("BLENDER_EEVEE"):
-        samples = getattr(scene.eevee, "taa_render_samples", 0)
+        scene.render.engine = "BLENDER_EEVEE_NEXT" if is_eevee else "CYCLES"
+    if is_eevee:
+        samples = getattr(getattr(scene, "eevee", None), "taa_render_samples", 0)
         print(f"RENDER_DEVICE EEVEE taa_samples={samples}")
         names = []
         backend = "EEVEE"
@@ -111,8 +113,7 @@ def main():
         scene.render.use_overwrite = False
         scene.render.use_placeholder = True
     bpy.app.handlers.render_pre.append(gpu_probe)
-    is_eevee = scene.render.engine.startswith("BLENDER_EEVEE")
-    samples = scene.eevee.taa_render_samples if is_eevee else scene.cycles.samples
+    samples = getattr(getattr(scene, "eevee", None), "taa_render_samples", 0) if is_eevee else scene.cycles.samples
     print(f"RENDER_START frames={scene.frame_start}-{scene.frame_end} "
           f"samples={samples} device={'EEVEE' if is_eevee else scene.cycles.device}")
 
@@ -126,7 +127,8 @@ def main():
             print(f"RENDER_PARTIAL written={after - before} reason={exc}", file=sys.stderr)
             sys.exit(3)
         print(f"RENDER_RETRY denoise=off reason={exc}")
-        scene.cycles.use_denoising = False
+        if not is_eevee:
+            scene.cycles.use_denoising = False
         bpy.ops.render.render(animation=True)
     total = time.time() - started
     done = scene.frame_end - scene.frame_start + 1
