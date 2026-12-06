@@ -38,6 +38,21 @@
 - لا تخفض `resolution_percentage` ولا العيّنات إن أردت الجودة كما هي؛ الخسارة في الدقة أو العيّنات
   تظهر في الصورة، بخلاف ما سبق.
 
+### تجربة EEVEE في كولاب
+
+EEVEE أسرع بكثير من Cycles على الكرت، لكنه يحتاج سياق GPU عبر EGL. في كولاب:
+
+```bash
+!apt-get -qq install -y libegl1 libegl-mesa0
+!__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
+  EGL_PLATFORM=device blender -b build/scenes/demo.blend \
+  -P factory/blender/render_scene.py -- --out /content/ee --frames 1-1 --engine eevee
+```
+
+إن طبع `RENDER_DEVICE EEVEE` ثم `RENDER_DONE` فالمسار يعمل، واحكم على الزمن من `RENDER_TIMING`.
+إن ظهر `Couldn't open libEGL.so.1` فالمكتبة ناقصة، وإن ظهر `Couldn't find current GLX or EGL context`
+فالسائق لا يمنح سياقًا بلا شاشة — ارجع إلى Cycles.
+
 ### رندر على دفعات
 
 ```bash

@@ -31,6 +31,8 @@ def parse_args(argv=None):
                    help="تجاوز الإطارات الموجودة بدل إعادة رندرها من الصفر")
     p.add_argument("--backend", choices=["auto", "cuda", "optix"], default="auto",
                    help="auto يجرّب CUDA أولًا لأن OptiX قد يفشل على سائقات كولاب")
+    p.add_argument("--engine", choices=["auto", "cycles", "eevee"], default="auto",
+                   help="eevee يحتاج سياق GPU عبر EGL، وهو أسرع بكثير إن عمل")
     return p.parse_args(argv)
 
 
@@ -70,25 +72,33 @@ def gpu_probe(scene, *_):
 def main():
     args = parse_args()
     scene = bpy.context.scene
-    order = {"auto": ("CUDA", "OPTIX"), "cuda": ("CUDA",), "optix": ("OPTIX",)}[args.backend]
-    backend, names = enable_gpu(scene, order)
-    if args.cpu:
-        backend, names = None, []
-        scene.cycles.device = "CPU"
-    used = ", ".join(names) or "CPU"
-    print(f"RENDER_DEVICE {backend or 'CPU'} enabled={len(names)} [{used}]")
+    if args.engine != "auto":
+        scene.render.engine = "BLENDER_EEVEE_NEXT" if args.engine == "eevee" else "CYCLES"
+    if scene.render.engine.startswith("BLENDER_EEVEE"):
+        samples = getattr(scene.eevee, "taa_render_samples", 0)
+        print(f"RENDER_DEVICE EEVEE taa_samples={samples}")
+        names = []
+        backend = "EEVEE"
+    else:
+        order = {"auto": ("CUDA", "OPTIX"), "cuda": ("CUDA",), "optix": ("OPTIX",)}[args.backend]
+        backend, names = enable_gpu(scene, order)
+        if args.cpu:
+            backend, names = None, []
+            scene.cycles.device = "CPU"
+        used = ", ".join(names) or "CPU"
+        print(f"RENDER_DEVICE {backend or 'CPU'} enabled={len(names)} [{used}]")
 
-    if backend is None and not args.allow_cpu and not args.cpu:
-        print("RENDER_ABORT لا يوجد جهاز CUDA/OptiX. الرندر على المعالج سيستغرق ساعات؛ "
-              "أضف --allow-cpu إن كانت هذه مسودة.", file=sys.stderr)
-        sys.exit(2)
+        if backend is None and not args.allow_cpu and not args.cpu:
+            print("RENDER_ABORT لا يوجد جهاز CUDA/OptiX. الرندر على المعالج سيستغرق ساعات؛ "
+                  "أضف --allow-cpu إن كانت هذه مسودة.", file=sys.stderr)
+            sys.exit(2)
 
-    # مزيل ضجيج OptiX يفشل على T4 في كولاب (Failed to create OptiX denoiser)،
-    # وOpenImageDenoise يعمل على المعالج مع أي كرت.
-    scene.cycles.denoiser = "OPENIMAGEDENOISE"
-    scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    if args.denoise == "off":
-        scene.cycles.use_denoising = False
+        # مزيل ضجيج OptiX يفشل على T4 في كولاب (Failed to create OptiX denoiser)،
+        # وOpenImageDenoise يعمل على المعالج مع أي كرت.
+        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+        if args.denoise == "off":
+            scene.cycles.use_denoising = False
 
     os.makedirs(args.out, exist_ok=True)
     if args.frames:
@@ -101,8 +111,10 @@ def main():
         scene.render.use_overwrite = False
         scene.render.use_placeholder = True
     bpy.app.handlers.render_pre.append(gpu_probe)
+    is_eevee = scene.render.engine.startswith("BLENDER_EEVEE")
+    samples = scene.eevee.taa_render_samples if is_eevee else scene.cycles.samples
     print(f"RENDER_START frames={scene.frame_start}-{scene.frame_end} "
-          f"samples={scene.cycles.samples} device={scene.cycles.device}")
+          f"samples={samples} device={'EEVEE' if is_eevee else scene.cycles.device}")
 
     started = time.time()
     before = len([n for n in os.listdir(args.out) if n.endswith(".png")])
