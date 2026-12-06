@@ -44,9 +44,14 @@ EEVEE أسرع بكثير من Cycles على الكرت، لكنه يحتاج س
 
 ```bash
 !apt-get -qq install -y libegl1 libegl-mesa0
+!mkdir -p /tmp/xdg
+!export PYOPENGL_PLATFORM=egl XDG_RUNTIME_DIR=/tmp/xdg
 !__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
   EGL_PLATFORM=device blender -b build/scenes/demo.blend \
-  -P factory/blender/render_scene.py -- --out /content/ee --frames 1-1 --engine eevee
+  -P factory/blender/render_scene.py -- --out /content/ee --frames 1-1 --engine eevee --samples 24
+# بعد نجاح الإطار الواحد، الكل بنفس الخيارات:
+!BLENDER=blender python3 -m factory.cli render scripts/demo/project.json \
+  --scene build/scenes/demo.blend --chunk 24 --engine eevee --samples 24
 ```
 
 إن طبع `RENDER_DEVICE EEVEE` ثم `RENDER_DONE` فالمسار يعمل، واحكم على الزمن من `RENDER_TIMING`.

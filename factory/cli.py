@@ -100,6 +100,10 @@ def cmd_render(args):
         cmd = [blender, "-b", os.path.abspath(args.scene), "-P", script, "--",
                "--out", os.path.abspath(args.out), "--frames", f"{first}-{last}",
                "--resume", "--backend", args.backend]
+        if args.engine != "auto":
+            cmd += ["--engine", args.engine]
+        if args.samples:
+            cmd += ["--samples", str(args.samples)]
         if args.device == "cpu":
             cmd.append("--cpu")
         proc = subprocess.run(cmd, capture_output=True, text=True)
@@ -159,6 +163,8 @@ def main(argv=None):
     p.add_argument("--frames", help="نطاق A-B بدل المشهد كله")
     p.add_argument("--device", choices=["gpu", "cpu"], default="gpu")
     p.add_argument("--backend", choices=["auto", "cuda", "optix"], default="auto")
+    p.add_argument("--engine", choices=["auto", "cycles", "eevee"], default="auto")
+    p.add_argument("--samples", type=int)
     p.set_defaults(func=cmd_render)
 
     p = sub.add_parser("plan", help="ملخص المشروع بعد الفحص")

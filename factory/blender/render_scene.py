@@ -33,6 +33,7 @@ def parse_args(argv=None):
                    help="auto يجرّب CUDA أولًا لأن OptiX قد يفشل على سائقات كولاب")
     p.add_argument("--engine", choices=["auto", "cycles", "eevee"], default="auto",
                    help="eevee يحتاج سياق GPU عبر EGL، وهو أسرع بكثير إن عمل")
+    p.add_argument("--samples", type=int, help="عدد العيّنات؛ الافتراضي من المشهد")
     return p.parse_args(argv)
 
 
@@ -76,6 +77,11 @@ def main():
         args.engine == "auto" and str(getattr(scene.render, "engine", "")).startswith("BLENDER_EEVEE"))
     if args.engine != "auto":
         scene.render.engine = "BLENDER_EEVEE_NEXT" if is_eevee else "CYCLES"
+    if args.samples:
+        if is_eevee:
+            scene.eevee.taa_render_samples = args.samples
+        else:
+            scene.cycles.samples = args.samples
     if is_eevee:
         samples = getattr(getattr(scene, "eevee", None), "taa_render_samples", 0)
         print(f"RENDER_DEVICE EEVEE taa_samples={samples}")
